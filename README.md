@@ -1,40 +1,72 @@
 # Nitro Control
 
-Локальная утилита для Acer Nitro AN517-41 с BIOS V1.10, Ryzen 5 5600H и RTX 3060 Mobile. Проверена на Omarchy 7.3.11-1-omarchy. Для сборки нужны Qt 6 Quick, CMake, компилятор и заголовки работающего ядра.
+Monitor CPU and GPU temperatures and switch both fans between **Auto** and **Max** on an Acer Nitro 5 running Omarchy. Open the fan icon in the top bar for a quick check, or launch the Qt app for a five-minute graph and daily CSV logs.
 
-Запуск из каталога проекта
+[Русская инструкция](README.ru.md) · [Releases](https://github.com/AIshinkin/nitroctl/releases)
+
+![Nitro Control showing a five-minute temperature graph and two fan speeds](docs/monitor.png)
+
+*Qt interface with simulated readings.*
+
+## Hardware support
+
+Experimental, independent project. Tested on one **Acer Nitro AN517-41, BIOS V1.10** with a Ryzen 5 5600H, RTX 3060 Mobile and kernel 7.3.11-1-omarchy. The control module checks the model and BIOS. The monitor assumes this CPU sensor and NVIDIA PCI address. Keep these checks in place on other machines.
+
+| Fan | Before | Max | Back on Auto |
+| --- | ---: | ---: | ---: |
+| CPU | 3,296 RPM | 5,084 RPM | 3,296 RPM |
+| GPU | 4,225 RPM | 5,769 RPM | 4,225 RPM |
+
+These measurements come from a short hardware test. **Max has no timeout.** Closing the popup or app leaves it running. Select Auto when finished. The driver requests Auto before suspend, hibernation or module unload if Max is active. The mode label reflects driver state. Check the RPM readings to confirm the fans responded.
+
+## Try the monitor
+
+Build as an ordinary user with CMake, a C++17 compiler, Qt 6 Base, Declarative, SVG and Wayland. GPU readings use NVIDIA's nvidia-smi. From a checkout or extracted release archive, run
 
 ```bash
 bin/test
-bin/enable
 build/nitroctl
 ```
 
-После перезагрузки можно запустить только `~/Work/nitroctl/bin/enable`, даже при открытом приложении. Команда собирает и временно загружает два локальных модуля через pkexec. Подтверждай только ожидаемые запросы на загрузку проверенных файлов. Автозагрузки нет. Внешние модули помечают ядро как tainted до перезагрузки. После обновления ядра может потребоваться адаптация исходников.
+Temperatures work without the custom modules. The app logs samples every two seconds in `~/.local/share/nitroctl/` while open. R clears the graph only. Q closes the window. The bar widget polls only while expanded.
 
-- nitro_read читает Acer Gaming WMI, метод 5. Проверка температуры доступна в /sys/bus/wmi/devices/7A4DDFE7-*/cpu_degrees. График CPU берётся из k10temp. Для активной NVIDIA используется nvidia-smi.
-- nitro_mode отправляет только Max или Auto обоим вентиляторам через метод 14. Кнопки вызывают pkexec и tee с фиксированным путём /sys/module/nitro_mode/parameters/mode. Режим отражает последнюю принятую модулем команду, а не независимую проверку настроек BIOS.
-- Max работает без таймера, даже после закрытия карточки и окна. При подготовке к сну или выгрузке модуля запрашивается Auto. Auto отменяет его сразу. При ошибке возврата модуль повторяет запрос каждые 3 секунды. Если ошибка остаётся, прекрати нагрузку и перезагрузи ноутбук. Для выгрузки сначала включи Auto, проверь обороты и закрой окно, затем выполни `sudo rmmod nitro_mode nitro_read`.
-- Q закрывает окно. R очищает график. CSV пишется раз в 2 секунды при открытом окне в ~/.local/share/nitroctl/ по дням, без автоматического удаления. Пустое поле означает отсутствие данных.
-- Проверка на ноутбуке на первой версии с тестовым таймером дала CPU 3296 → 5084 → 3296 и GPU 4225 → 5769 → 4225 об/мин. Обычный запуск не выполняет тест.
+## Enable fan controls temporarily
 
-Сведения о протоколе взяты из [acer-wmi](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/acer-wmi.c) и [NitroSense Linux](https://github.com/napejoon/nitrosense-linux). Сырые записи в EC и пользовательские кривые не поддерживаются.
-
-## Установка пакета в Omarchy
-
-На Acer AN517-41 с BIOS V1.10 и ядром linux-omarchy из каталога dist выполни
+Check your hardware first.
 
 ```bash
-sudo pacman -U ./nitroctl-0.2.0-1-x86_64.pkg.tar.zst
-dkms status
-sudo systemctl enable --now nitroctl-drivers.service
-nitroctl-bar
+cat /sys/class/dmi/id/{sys_vendor,product_name,bios_version}
+uname -r
 ```
 
-Для DKMS нужны заголовки запущенного ядра (linux-omarchy-headers). Перед запуском службы проверь, что оба модуля собрались для текущего ядра. Если уже загружены модули из исходников, сначала переключись на Auto, выгрузи их или перезагрузи компьютер. Secure Boot может потребовать подписи. Для разового запуска без автозагрузки используй systemctl start вместо enable --now. После запуска драйвер не включает Max сам.
+On the tested configuration, install matching kernel headers and review the code in [driver](driver). Run `bin/enable` to build and load the two local modules with system authorization. The read module uses Acer Gaming WMI method 5. The control module sends two fixed commands via method 14. Each mode change requires authorization. Avoid running multiple fan controllers together.
 
-Запускай nitroctl-bar от обычного пользователя. Команда подключает виджет из пакета слева от дисплея. Локальную копию плагина она переносит в ~/nitroctl-backup.*. Ярлык ~/.local/share/applications/nitroctl.desktop из первой локальной сборки приоритетнее системного. При переходе на пакет перенеси его в резервную папку. Виджет опрашивает датчики только при открытой карточке. Для записи истории открой отдельное окно Nitro Control.
+External modules taint the running kernel and Secure Boot may reject unsigned modules. If Auto fails, stop heavy workloads and check the readings. The driver retries every three seconds while loaded. Reboot if it cannot restore automatic control. To remove the temporary modules, select Auto, verify RPM, close the app and run `sudo rmmod nitro_mode nitro_read`.
 
-Для удаления выбери Auto, выполни `omarchy plugin disable xak.nitro`, убери ссылку ~/.config/omarchy/plugins/xak.nitro, затем `sudo systemctl disable --now nitroctl-drivers.service` и `sudo pacman -R nitroctl`.
+## Experimental Omarchy package
 
-Архив исходников и PKGBUILD из dist можно перенести вместе в пустую папку и собрать пакет командой `makepkg -s`. Для создания нового архива из дерева проекта служит bin/release. Модули ядра распространяются под GPL-2.0-only, приложение и виджет под MIT.
+Download the named release archive, PKGBUILD and SHA256SUMS into an empty directory. Use the matching headers and install DKMS before building. The package and its module sources have been built locally. A clean DKMS installation and upgrades still need testing.
+
+```bash
+sha256sum -c SHA256SUMS
+makepkg -si
+dkms status
+```
+
+After verifying that DKMS installed the modules for the running kernel and unloading any temporary copies, run
+
+```bash
+sudo systemctl start nitroctl-drivers.service
+nitroctl-bar
+nitroctl
+```
+
+The bar command runs as your regular user. It backs up any existing local copy of the widget and places the fan icon beside the display control. To load the drivers on future boots, run `sudo systemctl enable nitroctl-drivers.service`. This does not select Max.
+
+To uninstall, select Auto, run `omarchy plugin disable xak.nitro` and remove the widget symlink under `~/.config/omarchy/plugins/` after checking its target. Run `sudo systemctl disable --now nitroctl-drivers.service` and `sudo pacman -R nitroctl`.
+
+## Development and credits
+
+Run `bin/test` for the Qt tests and `omarchy plugin validate ./xak.nitro` for the widget manifest. Report the exact model, BIOS, kernel and observed behavior when filing an issue. Omit serial numbers and private logs.
+
+Protocol references include [Linux acer-wmi](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/acer-wmi.c) and [NitroSense Linux](https://github.com/napejoon/nitrosense-linux). The app and plugin use the [MIT license](LICENSE). The kernel modules use [GPL-2.0-only](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).

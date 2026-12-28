@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 mkdir -p dist
 name=nitroctl-0.2.0
 tar --sort=name --owner=0 --group=0 --numeric-owner --transform="s,^,$name/," -czf "dist/$name.tar.gz" \
-  CMakeLists.txt README.md LICENSE .gitignore bin driver/Makefile driver/nitro_read.c driver/nitro_mode.c packaging share src tests xak.nitro
+  CMakeLists.txt README.md README.ru.md docs LICENSE .gitignore bin driver/Makefile driver/nitro_read.c driver/nitro_mode.c packaging share src tests xak.nitro
 hash=$(sha256sum "dist/$name.tar.gz")
 sed "s/'SKIP'/'${hash%% *}'/" packaging/PKGBUILD >dist/PKGBUILD
 cd dist
