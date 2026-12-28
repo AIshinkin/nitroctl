@@ -1,0 +1,14 @@
+{
+  "Last 5 minutes": "Seneste 5 minutter",
+  "Clear graph": "Ryd graf",
+  "Fan readings unavailable": "Ingen blæserdata",
+  "Fans monitored": "Blæsere overvåges",
+  "Waiting for CSV": "Venter på CSV",
+  "Auto failed, retrying": "Auto fejlede, prøver igen",
+  "Waiting for authorization": "Venter på godkendelse",
+  "Command failed or cancelled": "Fejl eller annulleret",
+  "Max active": "Max aktiv",
+  "Read only": "Kun læsning",
+  "Automatic cooling": "Automatisk køling",
+  "Max": "Max"
+}

@@ -1,0 +1,30 @@
+pkgname=nitroctl
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Acer Nitro AN517-41 fan control, Omarchy widget and DKMS drivers'
+arch=('x86_64')
+license=('MIT' 'GPL-2.0-only')
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland' 'polkit' 'dkms' 'omarchy' 'nvidia-utils' 'gtk3' 'bash' 'coreutils')
+optdepends=('linux-omarchy-headers: required to build modules for linux-omarchy')
+makedepends=('cmake')
+options=('!debug')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cmake -S "$pkgname-$pkgver" -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+  cmake --build build --parallel 4
+}
+check() {
+  QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+}
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd "$pkgname-$pkgver"
+  install -Dm755 bin/nitroctl-bar "$pkgdir/usr/bin/nitroctl-bar"
+  install -Dm644 packaging/nitroctl-drivers.service "$pkgdir/usr/lib/systemd/system/nitroctl-drivers.service"
+  install -Dm644 -t "$pkgdir/usr/src/$pkgname-$pkgver" driver/{Makefile,nitro_read.c,nitro_mode.c} packaging/dkms.conf
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  mkdir -p "$pkgdir/usr/share/$pkgname"
+  cp -r xak.nitro "$pkgdir/usr/share/$pkgname/"
+}

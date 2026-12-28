@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nitro Control
+Comment=Monitor Acer CPU and GPU temperatures and fan speeds
+Exec=nitroctl
+Icon=nitroctl
+Terminal=false
+Categories=Utility;
+StartupWMClass=nitroctl

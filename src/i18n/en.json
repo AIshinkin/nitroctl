@@ -1,0 +1,14 @@
+{
+  "Last 5 minutes": "Last 5 minutes",
+  "Clear graph": "Clear graph",
+  "Fan readings unavailable": "Fan readings unavailable",
+  "Fans monitored": "Fans monitored",
+  "Waiting for CSV": "Waiting for CSV",
+  "Auto failed, retrying": "Auto failed, retrying",
+  "Waiting for authorization": "Waiting for authorization",
+  "Command failed or cancelled": "Command failed or cancelled",
+  "Max active": "Max active",
+  "Read only": "Read only",
+  "Automatic cooling": "Automatic cooling",
+  "Max": "Max"
+}

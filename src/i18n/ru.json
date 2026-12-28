@@ -1,0 +1,14 @@
+{
+  "Last 5 minutes": "Последние 5 минут",
+  "Clear graph": "Очистить график",
+  "Fan readings unavailable": "Нет данных об оборотах",
+  "Fans monitored": "Обороты отслеживаются",
+  "Waiting for CSV": "Ожидание записи CSV",
+  "Auto failed, retrying": "Ошибка Auto, повторяем",
+  "Waiting for authorization": "Ожидание подтверждения",
+  "Command failed or cancelled": "Ошибка или отмена команды",
+  "Max active": "Max включён",
+  "Read only": "Только чтение",
+  "Automatic cooling": "Автоматическое охлаждение",
+  "Max": "Max"
+}

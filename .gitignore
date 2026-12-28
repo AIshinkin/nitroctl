@@ -1,0 +1,6 @@
+/build/
+/driver/*
+!/driver/Makefile
+!/driver/nitro_read.c
+!/driver/nitro_mode.c
+/dist/

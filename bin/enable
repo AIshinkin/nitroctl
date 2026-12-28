@@ -1,0 +1,15 @@
+#!/bin/bash
+# Run manually after a reboot. No startup hooks or persistent changes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ $(cat /sys/class/dmi/id/product_name) == 'Nitro AN517-41' && $(cat /sys/class/dmi/id/bios_version) == V1.10 ]] || {
+  echo "Unsupported laptop or BIOS" >&2
+  exit 1
+}
+make -s -C "/usr/lib/modules/$(uname -r)/build" M="$PWD/driver" modules
+for module in nitro_read nitro_mode; do
+  if [[ ! -d /sys/module/$module ]]; then
+    /usr/bin/pkexec /usr/bin/insmod "$PWD/driver/$module.ko"
+  fi
+done
+cat /sys/bus/wmi/devices/7A4DDFE7-*/{cpu_rpm,gpu_rpm} /sys/module/nitro_mode/parameters/mode

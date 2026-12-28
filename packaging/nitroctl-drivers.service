@@ -1,0 +1,14 @@
+[Unit]
+Description=Acer Nitro temperature and cooling drivers
+ConditionPathExists=/sys/class/dmi/id/product_name
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/modprobe nitro_read
+ExecStart=/usr/bin/modprobe nitro_mode
+ExecStop=/usr/bin/modprobe -r nitro_mode
+ExecStop=/usr/bin/modprobe -r nitro_read
+
+[Install]
+WantedBy=multi-user.target

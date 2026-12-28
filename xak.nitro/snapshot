@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+shopt -s nullglob
+cpu=- gpu=- c=- g=- mode=missing
+for f in /sys/class/hwmon/hwmon*/name; do
+  if [[ $(<"$f") == k10temp ]]; then read -r cpu < "${f%/*}/temp1_input"; break; fi
+done
+for d in /sys/bus/wmi/devices/7A4DDFE7-5B5D-40B4-8595-4408E0CC7F56-*; do
+  [[ -r $d/cpu_rpm ]] && { read -r c < "$d/cpu_rpm" || c=-; }
+  [[ -r $d/gpu_rpm ]] && { read -r g < "$d/gpu_rpm" || g=-; }
+done
+if [[ $(cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status 2>/dev/null) == active ]]; then
+  gpu=$(timeout 1.5 nvidia-smi -i 0000:01:00.0 --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null) || gpu=-
+fi
+if [[ -r /sys/module/nitro_mode/version && $(</sys/module/nitro_mode/version) == 2.0 ]]; then
+  read -r mode </sys/module/nitro_mode/parameters/mode
+fi
+printf '%s|%s|%s|%s|%s\n' "$mode" "$cpu" "$gpu" "$c" "$g"

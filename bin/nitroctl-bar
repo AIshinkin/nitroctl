@@ -1,0 +1,23 @@
+#!/usr/bin/bash
+set -euo pipefail
+src=/usr/share/nitroctl/xak.nitro
+dest=${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/xak.nitro
+[[ $EUID != 0 && -e $src/manifest.json ]] || exit 1
+mkdir -p "$(dirname "$dest")"
+if [[ -e $dest || -L $dest ]]; then
+  if [[ $(readlink "$dest" || :) != "$src" ]]; then
+    backup=$(mktemp -d "$HOME/nitroctl-backup.XXXXXXXX")
+    mv "$dest" "$backup/"
+    echo "Backup: $backup"
+  fi
+fi
+if [[ ! -L $dest ]]; then ln -s "$src" "$dest"; fi
+omarchy-shell shell reloadPlugins
+for i in {1..20}; do
+  if omarchy plugin list | grep -E '^xak\.nitro[[:space:]]' >/dev/null; then
+    exec omarchy bar put xak.nitro --before omarchy.monitor
+  fi
+  sleep 0.25
+done
+echo "Omarchy did not discover xak.nitro" >&2
+exit 1

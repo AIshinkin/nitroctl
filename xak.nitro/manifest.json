@@ -1,0 +1,6 @@
+{
+  "schemaVersion":1,"id":"xak.nitro","name":"Nitro Control","version":"0.2.0",
+  "author":"xak","description":"Acer Nitro temperatures, fan speeds and cooling modes",
+  "kinds":["bar-widget"],"entryPoints":{"barWidget":"BarWidget.qml"},
+  "barWidget":{"displayName":"Nitro Control","description":"CPU and GPU cooling","category":"Tools","allowMultiple":false,"defaultSection":"right"}
+}
